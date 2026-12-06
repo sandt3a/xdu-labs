@@ -2,3 +2,4 @@ server/server
 client/client
 tests/checkdata
 tests/checkdata_wrapper
+accept/

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end test for the tier-3 UDP chat (50% loss, stop-and-wait ARQ)."""
+"""End-to-end test for the tier-1 minimal UDP chat (default reliable)."""
 
 import argparse
 import shutil
@@ -18,6 +18,7 @@ CLIENT_BIN = ROOT / "client" / "client"
 CHECK_SRC = ROOT / "tests" / "checkdata.c"
 CHECK_BIN = ROOT / "tests" / "checkdata"
 PAIRS = ("AB", "AC", "BA", "BC", "CA", "CB")
+SETTLE_SECONDS = 0.2  # mimic human typing so the server drains queued UDP packets
 
 
 def free_udp_port():
@@ -154,6 +155,7 @@ def run_round(round_index):
                         f"client {name} did not finish logout\n{client.text()}"
                     )
                 client.proc.wait(timeout=10)
+            time.sleep(SETTLE_SECONDS)
 
         for name, client in clients.items():
             if client.proc.poll() is None:

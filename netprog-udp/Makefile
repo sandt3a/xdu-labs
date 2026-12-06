@@ -1,16 +1,23 @@
-CC ?= gcc
-CFLAGS = -std=c11 -O2 -Wall -Wextra -Wpedantic
+CXX ?= g++
+CXXFLAGS = -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror
 CPPFLAGS = -Icommon
 
-.PHONY: all clean test
+.PHONY: all clean test accept
 
 all: server/server client/client
 
-server/server: server/server.c common/udp_proto.h
-	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ server/server.c
+server/server: server/server.cpp common/udp_proto.hpp
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ server/server.cpp
 
-client/client: client/client.c common/udp_proto.h
-	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ client/client.c
+client/client: client/client.cpp common/udp_proto.hpp
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ client/client.cpp
+
+accept: all
+	rm -rf accept
+	mkdir -p accept
+	cp server/server client/client accept/
+	cp -r data accept/data
+	@ls -la accept
 
 test: all
 	python3 tests/run_tests.py

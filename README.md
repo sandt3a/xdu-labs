@@ -19,9 +19,9 @@ python3 tests/run_tests.py
 
 ### `netprog-udp/`：基于 UDP 套接字的网络编程
 
-多客户端 UDP 聊天软件，服务器维护离线消息缓存。当前实现为第三档
-「两端可靠接收」：自定义 50% 丢包、每方向独立 seq、停等 ARQ、
-100ms 超时重传和接收端去重。
+多客户端 UDP 聊天软件，服务器维护离线消息缓存。当前实现为第一档
+「默认传输可靠」的最小 C++23 版本：直接 `send()` / `sendto()`，
+不做丢包模拟和 ACK/重传；`make accept` 可生成验收目录。
 
 ```bash
 cd netprog-udp
