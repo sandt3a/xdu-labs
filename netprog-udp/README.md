@@ -11,8 +11,8 @@
 - 报文为 `udp_chat::Msg`：`type` + 单字符 `from`/`to` + 64 字节 `text`
 - 服务器循环 `recvfrom()`，用 `std::vector<Client>` 存客户端，线性查找
 - 每个客户端维护一个 FIFO 离线缓存（`std::deque`）
-- 消息类型：`kLogin`、`kData`、`kForward`、`kCacheEnd`、`kLogout`、`kLogoutOk`
-- 客户端登录后先收缓存直到 `kCacheEnd`，再读 `data/N` 发送自己的消息
+- 消息类型：`LOGIN`、`DATA`、`FORWARD`、`CACHE_END`、`LOGOUT`、`LOGOUT_OK`
+- 客户端登录后先收缓存直到 `CACHE_END`，再读 `data/N` 发送自己的消息
 - 客户端把收到和发出的消息按发生顺序写入 `AB/AC/BA/BC/CA/CB`，格式与
   `tests/checkdata.c` 一致（`%c:%s\n`）
 
