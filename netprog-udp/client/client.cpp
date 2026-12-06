@@ -21,35 +21,29 @@
 
 #include "udp_proto.hpp"
 
-namespace {
-
-using udp_chat::Msg;
-using udp_chat::MsgType;
-
 char self = 0;
 int fd = -1;
-std::array<std::ofstream, 3> files;
+array<ofstream, 3> files;
 
-template <class... Args>
-void log(std::format_string<Args...> fmt, Args&&... args) {
-    std::print("[client {}] ", self);
-    std::println(fmt, std::forward<Args>(args)...);
+template <class... Args> void log(format_string<Args...> fmt, Args&&... args) {
+    print("[client {}] ", self);
+    println(fmt, forward<Args>(args)...);
 }
 
-void send_msg(MsgType type, char to = 0, std::string_view text = "") {
+void send_msg(MsgType type, char to = 0, string_view text = "") {
     Msg m{};
     m.type = type;
     m.from = self;
     m.to = to;
-    udp_chat::copy_text(m.text, text);
+    copy_text(m.text, text);
     if (send(fd, &m, sizeof(m), 0) < 0)
-        std::perror("send");
+        perror("send");
 }
 
-std::optional<Msg> recv_msg() {
+optional<Msg> recv_msg() {
     Msg m{};
     if (recv(fd, &m, sizeof(m), 0) != static_cast<ssize_t>(sizeof(m)))
-        return std::nullopt;
+        return nullopt;
     m.text.back() = '\0';
     return m;
 }
@@ -58,23 +52,23 @@ bool open_files() {
     for (char peer = 'A'; peer <= 'C'; ++peer) {
         if (peer == self)
             continue;
-        std::string name = std::format("{}{}", self, peer);
-        std::ofstream& f = files[peer - 'A'];
+        string name = format("{}{}", self, peer);
+        ofstream& f = files[peer - 'A'];
         f.open(name);
         if (!f) {
-            std::println(stderr, "open {} failed", name);
+            println(stderr, "open {} failed", name);
             return false;
         }
     }
     return true;
 }
 
-void write_record(char other, char sender, std::string_view text) {
+void write_record(char other, char sender, string_view text) {
     if (other < 'A' || other > 'C')
         return;
-    std::ofstream& f = files[other - 'A'];
+    ofstream& f = files[other - 'A'];
     if (f)
-        f << sender << ':' << text << std::endl;
+        f << sender << ':' << text << endl;
 }
 
 void on_forward(const Msg& m) {
@@ -84,9 +78,9 @@ void on_forward(const Msg& m) {
 
 bool drain_cache() {
     for (;;) {
-        std::optional<Msg> m = recv_msg();
+        optional<Msg> m = recv_msg();
         if (!m) {
-            log("recv failed: {}", std::strerror(errno));
+            log("recv failed: {}", strerror(errno));
             return false;
         }
         if (m->type == MsgType::FORWARD) {
@@ -99,7 +93,7 @@ bool drain_cache() {
 }
 
 void send_data_file(int index) {
-    std::ifstream in(std::format("data/{}", index));
+    ifstream in(format("data/{}", index));
     if (!in) {
         log("open data/{} failed", index);
         return;
@@ -107,7 +101,7 @@ void send_data_file(int index) {
 
     char sender = 0;
     char receiver = 0;
-    std::string text;
+    string text;
     int count = 0;
     while (in >> sender >> receiver >> text) {
         if (sender != self || receiver == self || receiver < 'A' ||
@@ -121,13 +115,13 @@ void send_data_file(int index) {
     log("data/{}: {} message(s) sent", index, count);
 }
 
-bool is_logout(const std::string& line) {
-    return line == "logout" || line == std::format("{} logout", self);
+bool is_logout(const string& line) {
+    return line == "logout" || line == format("{} logout", self);
 }
 
 int wait_logout_ok() {
     for (;;) {
-        std::optional<Msg> m = recv_msg();
+        optional<Msg> m = recv_msg();
         if (!m)
             continue;
         if (m->type == MsgType::FORWARD)
@@ -140,63 +134,61 @@ int wait_logout_ok() {
 }
 
 int command_loop() {
-    std::print("command> ");
+    print("command> ");
     for (;;) {
         pollfd fds[2] = {{fd, POLLIN, 0}, {STDIN_FILENO, POLLIN, 0}};
         if (poll(fds, 2, -1) < 0) {
             if (errno == EINTR)
                 continue;
-            log("poll failed: {}", std::strerror(errno));
+            log("poll failed: {}", strerror(errno));
             return 1;
         }
 
         if ((fds[0].revents & POLLIN) != 0) {
-            std::optional<Msg> m = recv_msg();
+            optional<Msg> m = recv_msg();
             if (m && m->type == MsgType::FORWARD)
                 on_forward(*m);
         }
 
         if ((fds[1].revents & POLLIN) != 0) {
-            std::string line;
-            if (!std::getline(std::cin, line))
+            string line;
+            if (!getline(cin, line))
                 return 1;
             if (is_logout(line)) {
                 send_msg(MsgType::LOGOUT);
                 log("logout queued");
                 return wait_logout_ok();
             }
-            std::print("command> ");
+            print("command> ");
         }
     }
 }
 
-}  // namespace
-
 int main(int argc, char** argv) {
-    std::setvbuf(stdout, nullptr, _IONBF, 0);
+    setvbuf(stdout, nullptr, _IONBF, 0);
     const char* host = argc > 1 ? argv[1] : "127.0.0.1";
-    int port = argc > 2 ? std::atoi(argv[2]) : udp_chat::PORT;
+    int port = argc > 2 ? atoi(argv[2]) : PORT;
 
-    std::print("login> ");
-    std::string line;
-    if (!std::getline(std::cin, line))
+    print("login> ");
+    string line;
+    if (!getline(cin, line))
         return 1;
 
-    std::istringstream input(line);
-    std::string name;
-    std::string command;
+    istringstream input(line);
+    string name;
+    string command;
     int index = -1;
     if (!(input >> name >> command >> index) || command != "login" ||
         name.size() != 1 || name[0] < 'A' || name[0] > 'C' || index < 0 ||
         index > 9) {
-        std::println("usage: <A|B|C> login <0-9>");
+        println("usage: <A|B|C> login <0-9>");
         return 1;
     }
     self = name[0];
 
     fd = socket(AF_INET, SOCK_DGRAM, 0);
     if (fd < 0) {
-        std::perror("socket");
+        perror("socket");
         return 1;
     }
 
@@ -204,12 +196,12 @@ int main(int argc, char** argv) {
     server.sin_family = AF_INET;
     server.sin_port = htons(static_cast<uint16_t>(port));
     if (inet_pton(AF_INET, host, &server.sin_addr) != 1) {
-        std::println(stderr, "invalid server address: {}", host);
+        println(stderr, "invalid server address: {}", host);
         return 1;
     }
     if (connect(fd, reinterpret_cast<const sockaddr*>(&server),
                 sizeof(server)) < 0) {
-        std::perror("connect");
+        perror("connect");
         return 1;
     }
 

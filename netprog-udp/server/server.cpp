@@ -16,33 +16,27 @@
 
 #include "udp_proto.hpp"
 
-namespace {
-
-using udp_chat::Msg;
-using udp_chat::MsgType;
-
 struct Pending {
     char from;
-    std::string text;
+    string text;
 };
 
 struct Client {
     char name;
     sockaddr_in addr{};
     bool online = false;
-    std::deque<Pending> cache;
+    deque<Pending> cache;
 };
 
-std::vector<Client> clients;
+vector<Client> clients;
 
-template <class... Args>
-void log(std::format_string<Args...> fmt, Args&&... args) {
-    std::print("[server] ");
-    std::println(fmt, std::forward<Args>(args)...);
+template <class... Args> void log(format_string<Args...> fmt, Args&&... args) {
+    print("[server] ");
+    println(fmt, forward<Args>(args)...);
 }
 
 Client* find_client(char name) {
-    auto it = std::ranges::find(clients, name, &Client::name);
+    auto it = ranges::find(clients, name, &Client::name);
     return it != clients.end() ? &*it : nullptr;
 }
 
@@ -55,11 +49,11 @@ Client& find_or_create(char name) {
 }
 
 void send_msg(int fd, const sockaddr_in& to, MsgType type, char from,
-              std::string_view text) {
+              string_view text) {
     Msg m{};
     m.type = type;
     m.from = from;
-    udp_chat::copy_text(m.text, text);
+    copy_text(m.text, text);
     sendto(fd, &m, sizeof(m), 0, reinterpret_cast<const sockaddr*>(&to),
            sizeof(to));
 }
@@ -70,7 +64,7 @@ void handle_login(int fd, const Msg& m, const sockaddr_in& addr) {
     c.online = true;
     log("login {}:{}", c.name, ntohs(addr.sin_port));
 
-    for (const Pending& p : c.cache) {
+    for (const Pending& p: c.cache) {
         send_msg(fd, addr, MsgType::FORWARD, p.from, p.text);
         log("deliver {} -> {}: {}", p.from, c.name, p.text);
     }
@@ -99,15 +93,13 @@ void handle_logout(int fd, const Msg& m, const sockaddr_in& addr) {
     log("logout {}", m.from);
 }
 
-}  // namespace
-
 int main(int argc, char** argv) {
-    std::setvbuf(stdout, nullptr, _IONBF, 0);
-    int port = argc > 1 ? std::atoi(argv[1]) : udp_chat::PORT;
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    int port = argc > 1 ? atoi(argv[1]) : PORT;
 
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
     if (fd < 0) {
-        std::perror("socket");
+        perror("socket");
         return 1;
     }
 
@@ -116,7 +108,7 @@ int main(int argc, char** argv) {
     addr.sin_addr.s_addr = htonl(INADDR_ANY);
     addr.sin_port = htons(static_cast<uint16_t>(port));
     if (bind(fd, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr)) < 0) {
-        std::perror("bind");
+        perror("bind");
         close(fd);
         return 1;
     }

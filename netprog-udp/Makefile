@@ -7,14 +7,14 @@ CPPFLAGS = -Icommon
 all: server/server client/client
 
 server/server: server/server.cpp common/udp_proto.hpp
-	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ server/server.cpp
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ $<
 
 client/client: client/client.cpp common/udp_proto.hpp
-	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ client/client.cpp
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ $<
 
 accept: all
-	rm -rf accept
 	mkdir -p accept
+	find accept -mindepth 1 -delete
 	cp server/server client/client accept/
 	cp -r data accept/data
 	@ls -la accept

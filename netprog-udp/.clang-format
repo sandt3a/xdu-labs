@@ -5,3 +5,9 @@ ColumnLimit: 80
 PointerAlignment: Left
 DerivePointerAlignment: false
 SpacesBeforeTrailingComments: 2
+SpaceBeforeCtorInitializerColon: false
+SpaceBeforeEnumUnderlyingTypeColon: false
+SpaceBeforeInheritanceColon: false
+SpaceBeforeRangeBasedForLoopColon: false
+SpaceBeforeCaseColon: false
+BitFieldColonSpacing: After
