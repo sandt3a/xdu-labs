@@ -1,0 +1,8 @@
+**/server/server
+**/client/client
+**/tests/checkdata
+**/tests/checkdata_wrapper
+**/__pycache__/
+**/.pytest_cache/
+**/student_*.txt
+*.o
