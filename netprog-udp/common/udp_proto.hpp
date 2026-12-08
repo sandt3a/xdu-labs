@@ -1,15 +1,13 @@
 #ifndef NETPROG_UDP_PROTO_HPP
 #define NETPROG_UDP_PROTO_HPP
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <format>
 #include <string_view>
 
-using namespace std;
-
-enum class MsgType: uint8_t {
+enum class MsgType: std::uint8_t {
     LOGIN = 1,
     DATA = 2,
     FORWARD = 3,
@@ -18,19 +16,19 @@ enum class MsgType: uint8_t {
     LOGOUT_OK = 6,
 };
 
-inline constexpr uint16_t PORT = 8888;
-inline constexpr size_t TEXT_MAX = 64;
+inline constexpr std::uint16_t PORT = 8888;
+inline constexpr std::size_t TEXT_MAX = 64;
 
 struct Msg {
     MsgType type = MsgType::LOGIN;
     char from = 0;
     char to = 0;
-    array<char, TEXT_MAX> text{};
+    std::array<char, TEXT_MAX> text{};
 };
 
-template <size_t N> void copy_text(array<char, N>& dst, string_view src) {
-    auto [out, size] = format_to_n(dst.data(), N - 1, "{}", src);
-    *out = '\0';
+inline void copy_text(std::array<char, TEXT_MAX> &dst, std::string_view src) {
+    dst.fill('\0');
+    std::ranges::copy(src.substr(0, TEXT_MAX - 1), dst.begin());
 }
 
 #endif

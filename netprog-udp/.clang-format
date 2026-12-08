@@ -1,10 +1,9 @@
 BasedOnStyle: LLVM
 IndentWidth: 4
 AccessModifierOffset: -4
-ColumnLimit: 80
-PointerAlignment: Left
-DerivePointerAlignment: false
-SpacesBeforeTrailingComments: 2
+ColumnLimit: 100
+PointerAlignment: Right
+SpacesBeforeTrailingComments: 1
 SpaceBeforeCtorInitializerColon: false
 SpaceBeforeEnumUnderlyingTypeColon: false
 SpaceBeforeInheritanceColon: false

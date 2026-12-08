@@ -29,6 +29,11 @@ make
 python3 tests/run_tests.py --rounds 10
 ```
 
+## 代码原则
+
+实验代码遵循 [PRINCIPLES.md](PRINCIPLES.md)：按档位实现、信任合法输入、
+输出与评分程序逐字节对齐。
+
 ## 构建产物
 
 仓库不包含 `server/server`、`client/client`、`tests/checkdata` 等编译产物，

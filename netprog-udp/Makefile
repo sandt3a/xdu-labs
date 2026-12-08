@@ -1,15 +1,16 @@
 CXX ?= g++
-CXXFLAGS = -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror
+CXXFLAGS = -std=c++23 -g -O1 -D_GLIBCXX_DEBUG -fsanitize=address,undefined \
+           -Wall -Wextra -Wpedantic -Werror
 CPPFLAGS = -Icommon
 
 .PHONY: all clean test accept
 
 all: server/server client/client
 
-server/server: server/server.cpp common/udp_proto.hpp
+server/server: server/server.cpp common/udp_proto.hpp Makefile
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ $<
 
-client/client: client/client.cpp common/udp_proto.hpp
+client/client: client/client.cpp common/udp_proto.hpp Makefile
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ $<
 
 accept: all
