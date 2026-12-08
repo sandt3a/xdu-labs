@@ -62,15 +62,17 @@ A login 0
 自动登录、收缓存、发送 `data/0` 中自己的消息，完成后输出
 `[client A] login phase complete`。看到这一行再操作下一个客户端。
 
-退出输入 `logout`（也兼容 `A logout`），收到服务器确认后输出
+退出输入 `logout`，收到服务器确认后输出
 `[client A] bye` 并退出。
 
 ## 自动测试
 
 ```bash
 make test
-python3 tests/run_tests.py --rounds 10
 ```
+
+`make test` 默认跑 10 轮随机顺序；需要更多轮次时用
+`python3 tests/run_tests.py --rounds 50`。
 
 测试会：
 

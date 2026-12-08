@@ -109,12 +109,10 @@ void send_data_file(int index) {
     log("data/{} sent", index);
 }
 
-bool is_logout(string_view line) { return line == "logout" || line == format("{} logout", self); }
-
 int command_loop() {
     print("command> ");
     string line;
-    while (getline(cin, line) && !is_logout(line)) {
+    while (getline(cin, line) && line != "logout") {
         print("command> ");
     }
     if (!cin) {

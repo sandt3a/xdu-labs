@@ -31,8 +31,9 @@ python3 tests/run_tests.py --rounds 10
 
 ## 代码原则
 
-实验代码遵循 [PRINCIPLES.md](PRINCIPLES.md)：按档位实现、信任合法输入、
-输出与评分程序逐字节对齐。
+`netprog-udp/` 第一档实现遵循 [PRINCIPLES.md](PRINCIPLES.md)：按档位实现、
+信任合法输入、输出与评分程序逐字节对齐。`netprog-tcp/` 是完整协议实现，
+不适用该原则。
 
 ## 构建产物
 

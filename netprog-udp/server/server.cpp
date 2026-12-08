@@ -68,7 +68,6 @@ void handle_login(int fd, const Msg &m, const sockaddr_in &addr) {
         send_msg(fd, addr, MsgType::FORWARD, p.from, p.text);
         log("deliver {} -> {}: {}", p.from, c.name, p.text);
     }
-    log("{} drained {} cached message(s)", c.name, c.cache.size());
     c.cache.clear();
     send_msg(fd, addr, MsgType::CACHE_END, 'S', "");
 }
@@ -83,7 +82,7 @@ void handle_data(int fd, const Msg &m) {
 
     Client &t = find_or_create(m.to);
     t.cache.push_back({m.from, m.text.data()});
-    log("cache {} -> {}: {} ({})", m.from, m.to, m.text.data(), t.cache.size());
+    log("cache {} -> {}: {}", m.from, m.to, m.text.data());
 }
 
 void handle_logout(int fd, const Msg &m, const sockaddr_in &addr) {

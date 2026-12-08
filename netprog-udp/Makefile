@@ -1,6 +1,6 @@
 CXX ?= g++
 CXXFLAGS = -std=c++23 -g -O1 -D_GLIBCXX_DEBUG -fsanitize=address,undefined \
-           -Wall -Wextra -Wpedantic -Werror
+           -Wall -Wextra -Wpedantic
 CPPFLAGS = -Icommon
 
 .PHONY: all clean test accept
@@ -21,7 +21,7 @@ accept: all
 	@ls -la accept
 
 test: all
-	python3 tests/run_tests.py
+	python3 tests/run_tests.py --rounds 10
 
 clean:
 	rm -f server/server client/client tests/checkdata tests/checkdata_wrapper
