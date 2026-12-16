@@ -32,7 +32,7 @@ python3 tests/run_tests.py --rounds 10
 
 ## 代码原则
 
-两个实验的最小实现遵循 [PRINCIPLES.md](PRINCIPLES.md)：按题目要求实现、信任
+两个实验的最小实现遵循 [AGENTS.md](AGENTS.md)：按题目要求实现、信任
 合法输入、输出与评分程序逐字节对齐。TCP 实验的各阶段调试信息、单 `student`
 实例限制属于验收契约，不按通用简化规则删除。
 
