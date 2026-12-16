@@ -6,8 +6,9 @@
 
 ### `netprog-tcp/`：基于 TCP 套接字的网络编程
 
-并发 TCP 服务器 + 自定义 16 字节消息头协议，按整数请求下载学生记录；
-客户端生成独立格式的本地文件，并在 `:close` 后按 `checkdata.c` 格式输出结果。
+并发 TCP 服务器 + 自定义 FTP 应用层协议（4 字节长度帧），按整数请求下载
+学生记录；客户端生成独立格式的本地文件，并在 `:close` 后按 `checkdata.c`
+格式输出结果。
 
 ```bash
 cd netprog-tcp
@@ -31,9 +32,9 @@ python3 tests/run_tests.py --rounds 10
 
 ## 代码原则
 
-`netprog-udp/` 第一档实现遵循 [PRINCIPLES.md](PRINCIPLES.md)：按档位实现、
-信任合法输入、输出与评分程序逐字节对齐。`netprog-tcp/` 是完整协议实现，
-不适用该原则。
+两个实验的最小实现遵循 [PRINCIPLES.md](PRINCIPLES.md)：按题目要求实现、信任
+合法输入、输出与评分程序逐字节对齐。TCP 实验的各阶段调试信息、单 `student`
+实例限制属于验收契约，不按通用简化规则删除。
 
 ## 构建产物
 

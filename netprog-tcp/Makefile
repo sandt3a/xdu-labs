@@ -1,18 +1,17 @@
-CC ?= gcc
-CFLAGS = -std=c11 -O2 -Wall -Wextra -Wpedantic -D_POSIX_C_SOURCE=200809L -Icommon
-
-COMMON_SRC := common/netio.c common/protocol.c common/student.c
-COMMON_HDR := common/netio.h common/protocol.h common/student.h
+CXX ?= g++
+CXXFLAGS = -std=c++23 -g -O1 -D_GLIBCXX_DEBUG -fsanitize=address,undefined \
+           -Wall -Wextra -Wpedantic
+CPPFLAGS = -Icommon
 
 .PHONY: all clean test
 
 all: server/server client/client
 
-server/server: server/server.c $(COMMON_SRC) $(COMMON_HDR)
-	$(CC) $(CFLAGS) -o $@ server/server.c $(COMMON_SRC)
+server/server: server/server.cpp common/tcp_proto.hpp Makefile
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ $<
 
-client/client: client/client.c $(COMMON_SRC) $(COMMON_HDR)
-	$(CC) $(CFLAGS) -o $@ client/client.c $(COMMON_SRC)
+client/client: client/client.cpp common/tcp_proto.hpp Makefile
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ $<
 
 test: all
 	python3 tests/run_tests.py
